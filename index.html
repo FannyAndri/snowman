@@ -6,29 +6,32 @@
 <title>Rakit Snowman</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#17264d;--paper:#f3f8ff;--accent:#d93d5c;color-scheme:light}
+:root{--ink:#17264d;--accent:#d93d5c;color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;font-family:Fredoka,system-ui,sans-serif;color:var(--ink);min-height:100vh;background:linear-gradient(#b9d4ff,#f7e6f2);transition:color .5s}
+body{margin:0;font-family:Fredoka,system-ui,sans-serif;color:var(--ink);min-height:100vh;background:linear-gradient(#b9d4ff,#f7e6f2)}
 body.night{background:linear-gradient(#0d1538,#3b3f7c)}
-canvas{position:fixed;inset:0;pointer-events:none}
-main{max-width:960px;margin:auto;padding:16px;display:grid;gap:16px;grid-template-columns:1.2fr 1fr;align-items:center}
+#snow{position:fixed;inset:0;pointer-events:none}
+main{max-width:1000px;margin:auto;padding:16px;display:grid;gap:16px;grid-template-columns:1.2fr 1fr;align-items:start}
 @media(max-width:700px){main{grid-template-columns:1fr}}
 h1{grid-column:1/-1;margin:0;text-align:center;font-size:clamp(2rem,6vw,3.2rem)}
 .night h1{color:#fff}
-svg{width:100%;display:block;border-radius:200px 200px 28px 28px;box-shadow:0 20px 50px #1a2a6c44}
-.panel{background:var(--paper);color:var(--ink);padding:20px;border-radius:24px;position:relative}
-button,input{font:inherit;color:var(--ink);border:2px solid #c5d5f2;background:#fff;border-radius:14px;padding:8px 14px}
+#scene{width:100%;display:block;border-radius:200px 200px 28px 28px;box-shadow:0 20px 50px #1a2a6c55;cursor:crosshair;touch-action:manipulation}
+.panel{background:#f3f8ff;padding:18px;border-radius:24px;position:relative}
+button,input{font:inherit;color:var(--ink);border:2px solid #c5d5f2;background:#fff;border-radius:14px;padding:6px 12px}
 button{cursor:pointer;transition:transform .15s}
 button:hover{transform:translateY(-3px)}
-button:focus-visible{outline:3px solid var(--accent)}
 button[aria-pressed=true],.main{background:var(--accent);border-color:var(--accent);color:#fff}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
 input{width:100%}
 .part{transform-box:fill-box;transform-origin:50% 100%;animation:drop .7s cubic-bezier(.3,1.5,.5,1)}
-@keyframes drop{from{transform:translateY(-260px) scale(.6);opacity:0}}
-.dance{animation:dance .9s ease-in-out;transform-origin:200px 440px}
-@keyframes dance{25%{transform:rotate(-7deg)}50%{transform:translateY(-20px)}75%{transform:rotate(7deg)}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@keyframes drop{from{transform:translateY(-280px) scale(.5);opacity:0}}
+.dance{animation:dance 1.2s ease-in-out;transform-origin:200px 460px}
+@keyframes dance{20%{transform:rotate(-8deg)}40%{transform:translateY(-28px) scale(.95,1.06)}60%{transform:rotate(8deg)}80%{transform:scale(1.07,.93)}}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.aur{animation:aur 7s ease-in-out infinite alternate}
+@keyframes aur{to{transform:translateX(45px);opacity:.25}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
@@ -36,111 +39,291 @@ input{width:100%}
 <main>
 <h1>Rakit snowman-mu</h1>
 <svg id="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" role="img" aria-label="Snowman buatanmu"></svg>
-<div class="panel">
-<button class="main" id="roll">Gulung bola salju</button>
+<div class="panel" id="panel">
+<p id="count" style="margin-top:0;font-size:1.1rem"></p>
+<div class="row"><button class="main" id="play">Main: tangkap hadiah</button><button id="party">Kembang api</button><button id="heat">Nyalakan pemanas</button><button id="sleigh">Panggil Santa</button><button id="shake">Kocok bola salju</button></div>
+<div class="row"><button class="main" id="roll"></button><button id="random">Kejutkan aku</button></div>
 <div id="opts"></div>
 <input id="name" maxlength="20" placeholder="Beri nama snowman-mu" aria-label="Nama snowman">
-<div class="row" style="margin-top:12px">
+<p>Hujan salju<input id="wind" type="range" min="20" max="350" value="130"></p>
+<div class="row">
 <button id="dance">Ajak menari</button>
 <button id="night">Siang / malam</button>
+<button id="sound" aria-pressed="false">Suara angin</button>
 <button id="save">Simpan gambar</button>
 <button id="reset">Mulai lagi</button>
 </div>
+<div class="row"><button id="music" aria-pressed="false">Kotak musik</button></div>
+<p id="quest" aria-live="polite"></p>
+<p>Beri makan</p><div class="row" id="food"><button data-f="🥕">Wortel</button><button data-f="🍦">Es krim</button><button data-f="☕">Kopi panas</button></div>
+<div class="row"><button id="disco" aria-pressed="false">Mode disko</button><button id="keep">Simpan ke album</button><button id="clear">Kosongkan album</button></div>
+<div class="row" id="album"></div>
+<small>Ketuk langit untuk melempar bola salju. Ketuk snowman untuk mengobrol.</small>
 </div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const opts={
- Topi:['Tinggi','Kupluk','Mahkota'],
- Syal:['Merah','Hijau','Kuning'],
- Wajah:['Senyum','Kaget'],
- Tangan:['Ranting','Sarung tangan'],
- Kancing:['Batu bara','Permen']
-};
+const scarf={Merah:'#d93d5c',Hijau:'#2a9d8f',Kuning:'#ffb627',Ungu:'#7b5cc9',Pink:'#ff7eb6'};
+const opts={Topi:['Tinggi','Kupluk','Mahkota','Santa','Penutup telinga','Penyihir'],Syal:Object.keys(scarf),
+Wajah:['Senyum','Kaget','Kedip','Kumis'],Kacamata:['Bulat','Hitam'],Hidung:['Wortel','Ceri'],
+Tangan:['Ranting','Sarung tangan','Balon','Sapu'],Kancing:['Batu bara','Permen','Hati','Dasi kupu'],Teman:['Penguin','Pohon natal','Hadiah','Lampion']};
 let balls=0,pick={},night=false,fresh='';
+try{({balls=0,pick={},night=false}=JSON.parse(localStorage.snow||'{}'));$('name').value=localStorage.snowName||''}catch(e){}
 const c=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
-const p=(d,f,s='none',w=0)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const g=(key,body)=>`<g class="${fresh===key?'part':''}">${body}</g>`;
+const p=(d,f,s='none',w=0,e='')=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
+const g=(key,body,t='')=>`<g transform="${t}"><g class="${fresh===key?'part':''}">${body}</g></g>`;
+const at=(y,k,from)=>`translate(200 ${y}) scale(${k}) translate(-200 ${-from})`;
+const heart=(x,y)=>p(`M${x} ${y+8}C${x-18} ${y-4} ${x-6} ${y-14} ${x} ${y-4}C${x+6} ${y-14} ${x+18} ${y-4} ${x} ${y+8}Z`,'#d93d5c');
+const tree=(x,y,k,f)=>p(`M${x} ${y-90*k}L${x+28*k} ${y-48*k}H${x+14*k}L${x+40*k} ${y}H${x-40*k}L${x-14*k} ${y-48*k}H${x-28*k}Z`,f);
 
 function draw(){
- let s=`<defs><radialGradient id="b" cx=".35" cy=".3" r=".8"><stop stop-color="#fff"/><stop offset="1" stop-color="#c3d6f5"/></radialGradient></defs>
- <rect width="400" height="500" fill="${night?'#182456':'#9fc4f7'}"/>`;
- s+=c(315,85,34,night?'#fff3c4':'#ffd45c');
- if(night) s+=[[60,70],[120,140],[210,50],[350,190],[40,230]].map(([x,y])=>c(x,y,2.5,'#fff')).join('');
- s+=p('M0 390Q110 330 230 390T400 370V500H0Z',night?'#5866a8':'#dbe9ff');
+ let s=`<defs><radialGradient id="b" cx=".35" cy=".3" r=".8"><stop stop-color="#fff"/><stop offset="1" stop-color="#b9cdf2"/></radialGradient><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${night?'#0c1440':'#7fb0f5'}"/><stop offset="1" stop-color="${night?'#41478c':'#ffd9e6'}"/></linearGradient></defs><rect width="400" height="500" fill="url(#sky)"/>`;
+ if(night){
+  s+=p('M-60 130Q60 40 170 110T460 80','none','#54f0b4',34,'class="aur" opacity=".45"')+p('M-60 170Q90 90 200 150T460 130','none','#a684ff',26,'class="aur" opacity=".4"');
+  s+=[[30,60],[90,150],[140,35],[270,30],[370,190],[35,240],[300,160]].map(([x,y])=>c(x,y,2,'#fff','class="blink"')).join('');
+ }
+ s+=c(340,70,30,night?'#fff3c4':'#ffd45c');
+ s+=p('M0 370Q110 310 230 370T400 350V500H0Z',night?'#5866a8':'#dbe9ff');
+ s+=tree(35,390,1.1,'#2f6f6a')+tree(372,385,.9,'#3d857a');
  s+=p('M0 440Q140 405 260 440T400 430V500H0Z',night?'#8d9ad0':'#fff');
- s+=`<g id="man"><ellipse cx="200" cy="450" rx="100" ry="13" fill="#1a2a6c" opacity=".18"/>`;
- [[380,78],[273,58],[185,45]].slice(0,balls).forEach(([y,r],i)=>s+=g('ball'+i,c(200,y,r,'url(#b)')));
+ s+=`<g id="man"><ellipse cx="200" cy="462" rx="125" ry="15" fill="#1a2a6c" opacity=".18"/>`;
+ [[365,100],[238,76],[136,57]].slice(0,balls).forEach(([y,r],i)=>s+=g('ball'+i,c(200,y,r,'url(#b)')));
+ const {Topi:t,Syal:sy,Wajah:w,Kacamata:km,Hidung:n,Tangan:h,Kancing:k}=pick;
  if(balls===3){
-  const {Topi:t,Syal:sy,Wajah:w,Tangan:h,Kancing:k}=pick;
   if(h){
-   let a=p('M148 265L80 230M100 240L92 215M252 265L320 230M300 240L314 214','none','#7a4a2b',7);
-   if(h==='Sarung tangan') a+=c(78,228,16,'#d93d5c')+c(322,228,16,'#d93d5c');
+   let a=p('M132 235L75 200M96 213L82 180M268 235L325 200M304 213L318 182','none','#7a4a2b',8);
+   if(h==='Sarung tangan') a+=c(72,197,17,'#d93d5c')+c(328,197,17,'#d93d5c');
+   if(h==='Balon') a+=p('M325 200Q350 160 335 105','none','#555',2)+`<ellipse cx="335" cy="78" rx="24" ry="29" fill="#ff5d7a"/>`;
+   if(h==='Sapu') a+=p('M72 140L88 330','none','#9c6b3c',7)+p('M88 325L66 385H112Z','#e3b04b');
    s+=g('Tangan',a);
   }
-  if(k) s+=g('Kancing',[252,278,304].map((y,i)=>c(200,y,7,k==='Permen'?['#d93d5c','#ffb627','#2a9d8f'][i]:'#2b2b38')).join(''));
-  if(sy){
-   const col={Merah:'#d93d5c',Hijau:'#2a9d8f',Kuning:'#ffb627'}[sy];
-   s+=g('Syal',p('M167 218Q200 238 233 218','none',col,18)+p('M220 228L238 285','none',col,18));
-  }
+  if(k) s+=g('Kancing',k==='Dasi kupu'?p('M200 228L168 210V246ZM200 228L232 210V246Z','#20233a')+c(200,228,8,'#d93d5c'):[222,254,286].map((y,i)=>k==='Hati'?heart(200,y):c(200,y,9,k==='Permen'?['#d93d5c','#ffb627','#2a9d8f'][i]:'#2b2b38')).join(''));
+  if(sy) s+=g('Syal',p('M167 218Q200 238 233 218','none',scarf[sy],18)+p('M220 228L240 292','none',scarf[sy],18),at(184,1.3,218));
+  let f='';
   if(w){
-   let f=c(184,175,5,'#20233a')+c(216,175,5,'#20233a')+p('M200 186L240 196L200 198Z','#f58a2a');
-   f+=w==='Senyum'?p('M181 204Q200 220 219 204','none','#20233a',4):c(200,212,7,'#20233a');
-   f+=c(170,194,7,'#ff8fab','opacity=".6"')+c(230,194,7,'#ff8fab','opacity=".6"');
-   s+=g('Wajah',f);
+   const eye=x=>`<g class="eye"><g class="blink">${c(x,174,5.5,'#20233a')}</g></g>`;
+   f+=eye(183)+(w==='Kedip'?p('M209 175Q216 168 224 175','none','#20233a',4):eye(217));
+   f+=w==='Kaget'?c(200,213,8,'#20233a'):p('M181 204Q200 222 219 204','none','#20233a',4);
+   if(w==='Kumis') f+=p('M200 197Q185 188 172 204Q190 207 200 199Q210 207 228 204Q215 188 200 197Z','#4a2f1d');
+   f+=c(167,193,8,'#ff8fab','opacity=".6"')+c(233,193,8,'#ff8fab','opacity=".6"');
   }
+  if(n) f+=n==='Ceri'?c(200,190,9,'#d93d5c'):p('M200 183L244 196L200 198Z','#f58a2a');
+  if(km) f+=[183,217].map(x=>c(x,175,13,km==='Hitam'?'#111827':'#bfe3ff55','stroke="#20233a" stroke-width="3"')).join('')+p('M196 174H204','none','#20233a',3);
+  s+=g(['Wajah','Hidung','Kacamata'].includes(fresh)?fresh:'face',f,at(136,1.22,185));
   if(t){
    const hats={
     Tinggi:p('M152 147H248M170 145V88H230V145Z','#20233a','#20233a',10)+p('M170 130H230','none','#d93d5c',12),
     Kupluk:p('M156 156Q160 92 200 92T244 156Z','#5b5fc7')+p('M156 153H244','none','#fff',14)+c(200,88,15,'#fff'),
-    Mahkota:p('M163 150L156 102L180 124L200 92L220 124L244 102L237 150Z','#ffc83d','#d99a00',3)
+    Mahkota:p('M163 150L156 102L180 124L200 92L220 124L244 102L237 150Z','#ffc83d','#d99a00',3),
+    Santa:p('M160 150Q180 80 232 100L262 138L232 130L240 150Z','#d93d5c')+p('M157 151H243','none','#fff',15)+c(262,140,12,'#fff'),
+    'Penutup telinga':p('M154 180Q156 126 200 130T246 180','none','#20233a',7)+c(153,182,15,'#ff7eb6')+c(247,182,15,'#ff7eb6'),
+    Penyihir:p('M140 148H260M162 145Q190 110 215 60Q218 105 240 145Z','#4b2e83','#4b2e83',9)+c(200,128,7,'#ffd45c')
    };
-   s+=g('Topi',hats[t]);
+   s+=g('Topi',hats[t],at(136,1.22,185));
   }
  }
  s+='</g>';
- const n=$('name').value.replace(/[<>&]/g,'');
- if(n) s+=`<text x="200" y="483" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="24" fill="#17264d">${n}</text>`;
- $('scene').innerHTML=s;
- fresh='';
+ const friends={Penguin:g('Teman',`<ellipse cx="65" cy="430" rx="27" ry="36" fill="#20233a"/><ellipse cx="65" cy="438" rx="18" ry="25" fill="#fff"/>`+c(56,410,3,'#fff')+c(74,410,3,'#fff')+p('M58 417H72L65 426ZM48 466H62M68 466H82','#f58a2a','#f58a2a',5)),
+  'Pohon natal':g('Teman',tree(342,458,1.3,'#1f7a55')+[[342,370],[328,412],[358,420],[342,440],[316,448]].map(([x,y])=>c(x,y,5,'#ffd45c','class="blink"')).join('')),
+  Hadiah:g('Teman',p('M270 438H310V474H270Z','#d93d5c')+p('M290 438V474M270 452H310M290 438L278 427M290 438L302 427','none','#ffd45c',5)),
+  Lampion:g('Teman',c(112,450,30,'#ffd45c','opacity=".35" class="aur"')+p('M102 435H122V465H102Z','#ffb627','#7a4a2b',4))};
+ if(pick.Teman) s+=friends[pick.Teman];
+ const name=$('name').value.replace(/[<>&]/g,'');
+ if(name) s+=`<text x="200" y="492" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="24" fill="#17264d">${name}</text>`;
+ $('scene').innerHTML=s;fresh='';
  $('roll').textContent=balls<3?`Gulung bola salju (${balls}/3)`:'Snowman siap dihias!';
  $('roll').disabled=balls===3;
  $('opts').innerHTML=balls<3?'<p>Gulung tiga bola salju untuk membuka hiasan.</p>':
   Object.entries(opts).map(([key,list])=>`<div>${key}<div class="row">${list.map(v=>`<button data-k="${key}" data-v="${v}" aria-pressed="${pick[key]===v}">${v}</button>`).join('')}</div></div>`).join('');
+ try{localStorage.snow=JSON.stringify({balls,pick,night});localStorage.snowName=$('name').value}catch(e){}
+ document.body.classList.toggle('night',night);
 }
-$('roll').onclick=()=>{fresh='ball'+balls;balls++;draw()};
-$('opts').onclick=e=>{const {k,v}=e.target.dataset;if(!k)return;pick[k]=pick[k]===v?null:v;fresh=k;draw()};
+let ac,gain;
+function chime(f=660){
+ if(!ac||$('sound').ariaPressed!=='true')return;
+ const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;
+ v.gain.setValueAtTime(.15,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.4);
+ o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+.4);
+}
+$('sound').onclick=()=>{
+ if(!ac){
+  ac=new AudioContext();
+  const buf=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate);buf.getChannelData(0).forEach((_,i,d)=>d[i]=Math.random()*2-1);
+  const src=ac.createBufferSource(),lp=ac.createBiquadFilter(),lfo=ac.createOscillator(),depth=ac.createGain();
+  src.buffer=buf;src.loop=true;lp.frequency.value=350;gain=ac.createGain();lfo.frequency.value=.15;depth.gain.value=200;
+  lfo.connect(depth).connect(lp.frequency);src.connect(lp).connect(gain).connect(ac.destination);src.start();lfo.start();
+ }
+ const on=$('sound').ariaPressed!=='true';$('sound').ariaPressed=on;ac.resume();gain.gain.value=on?.2:0;chime();
+};
+$('roll').onclick=()=>{fresh='ball'+balls;balls++;chime(300+balls*120);draw()};
+$('opts').onclick=e=>{const {k,v}=e.target.dataset;if(!k)return;pick[k]=pick[k]===v?null:v;fresh=k;chime(500+Math.random()*400);draw()};
+$('random').onclick=()=>{balls=3;for(const k in opts)pick[k]=opts[k][Math.random()*opts[k].length|0];fresh='Topi';chime(880);draw()};
 $('name').oninput=draw;
 $('reset').onclick=()=>{balls=0;pick={};$('name').value='';draw()};
-$('night').onclick=()=>{night=!night;document.body.classList.toggle('night',night);draw()};
-const dance=()=>{const m=$('man');m.classList.remove('dance');void m.getBBox();m.classList.add('dance')};
+$('night').onclick=()=>{night=!night;draw()};
+const dance=()=>{const m=$('man');m.classList.remove('dance');void m.getBBox();m.classList.add('dance');[523,659,784,1047].forEach((f,i)=>setTimeout(()=>chime(f),i*180))};
 $('dance').onclick=dance;
-$('scene').onclick=dance;
-$('save').onclick=()=>{
- const svg=$('scene').cloneNode(true);
- svg.setAttribute('width',800);svg.setAttribute('height',1000);
- const img=new Image();
- img.onload=()=>{
-  const cv=document.createElement('canvas');cv.width=800;cv.height=1000;
-  cv.getContext('2d').drawImage(img,0,0);
-  const a=document.createElement('a');a.download='snowman.png';a.href=cv.toDataURL();a.click();
+const el=(tag,a,text='')=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in a)e.setAttribute(k,a[k]);e.textContent=text;$('scene').append(e);return e};
+const point=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform($('scene').getScreenCTM().inverse());
+const talk=['Brrr, hangat sekali hatiku!','Kamu baik sekali!','Jangan nyalakan pemanas, ya','Ayo menari!','Aku suka penampilanku'];
+$('scene').onclick=e=>{
+ const {x,y}=point(e);
+ if(e.target.closest('#man')&&balls){
+  dance();
+  const a=el('rect',{x:55,y:12,width:290,height:36,rx:18,fill:'#fff'}),b=el('text',{x:200,y:36,'text-anchor':'middle','font-size':17,fill:'#17264d'},talk[Math.random()*talk.length|0]);
+  setTimeout(()=>{a.remove();b.remove()},1800);return;
+ }
+ const ball=el('circle',{r:14,fill:'#fff'});
+ ball.animate([{transform:'translate(200px,520px) scale(1.8)'},{transform:`translate(${x}px,${y}px) scale(.8)`}],{duration:380,easing:'ease-out',fill:'forwards'}).onfinish=()=>{
+  ball.remove();chime(180);
+  const bits=Array.from({length:9},(_,i)=>el('circle',{cx:x+Math.cos(i*.7)*(i?18:0),cy:y+Math.sin(i*.7)*(i?18:0),r:i?5:13,fill:'#fff'}));
+  setTimeout(()=>bits.forEach(b=>b.remove()),900);
  };
+};
+addEventListener('pointermove',e=>{
+ const q=$('scene').getScreenCTM()&&point(e);
+ document.querySelectorAll('.eye').forEach(n=>n.setAttribute('transform',`translate(${Math.max(-3,Math.min(3,(q.x-200)/50))} ${Math.max(-3,Math.min(3,(q.y-135)/50))})`));
+});
+$('save').onclick=()=>{
+ const svg=$('scene').cloneNode(true);svg.setAttribute('width',800);svg.setAttribute('height',1000);
+ const img=new Image();
+ img.onload=()=>{const cv=document.createElement('canvas');cv.width=800;cv.height=1000;cv.getContext('2d').drawImage(img,0,0);
+  const a=document.createElement('a');a.download='snowman.png';a.href=cv.toDataURL();a.click()};
  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));
 };
 const cv=$('snow'),x=cv.getContext('2d');
-const resize=()=>{cv.width=innerWidth;cv.height=innerHeight};
-addEventListener('resize',resize);resize();
-const flakes=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),r:Math.random()*3+1}));
+const resize=()=>{cv.width=innerWidth;cv.height=innerHeight};addEventListener('resize',resize);resize();
+const flakes=Array.from({length:350},()=>({x:Math.random(),y:Math.random(),r:Math.random()*3+1}));
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 (function fall(t=0){
  x.clearRect(0,0,cv.width,cv.height);x.fillStyle='#fffd';
- flakes.forEach(f=>{
-  f.y=(f.y+f.r*.0004)%1;
-  x.beginPath();x.arc(f.x*cv.width+Math.sin(t/900+f.r*9)*14,f.y*cv.height,f.r,0,7);x.fill();
- });
+ flakes.slice(0,+$('wind').value).forEach(f=>{f.y=(f.y+f.r*.0005)%1;x.beginPath();x.arc(f.x*cv.width+Math.sin(t/900+f.r*9)*18,f.y*cv.height,f.r,0,7);x.fill()});
  if(!still)requestAnimationFrame(fall);
 })();
 draw();
+
+const scene=$('scene'),sleep=ms=>new Promise(r=>setTimeout(r,ms)),rnd=n=>Math.random()*n;
+function burst(cx,cy){
+ const col=['#ffd45c','#ff5d7a','#54f0b4','#a684ff','#fff'][rnd(5)|0];
+ for(let i=0;i<18;i++){
+  const d=el('circle',{cx,cy,r:4,fill:col}),a=i*Math.PI/9,r=45+rnd(40);
+  d.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+30}px)`,opacity:0}],{duration:1100,easing:'ease-out',fill:'forwards'}).onfinish=()=>d.remove();
+ }
+}
+async function party(){for(let i=0;i<7;i++){burst(60+rnd(280),50+rnd(140));chime(400+rnd(600));await sleep(280)}}
+$('party').onclick=party;
+$('heat').onclick=async()=>{
+ if(!balls)return;
+ const pud=el('ellipse',{cx:200,cy:462,rx:170,ry:18,fill:'#8cc8ff',opacity:.8});
+ $('man').animate([{transform:'scale(1)'},{transform:'scale(1.35,.2)',offset:.45},{transform:'scale(1.35,.2)',offset:.65},{transform:'scale(1)'}],{duration:4000,easing:'ease-in-out'});
+ $('man').style.transformOrigin='200px 462px';
+ const t=el('text',{x:200,y:60,'text-anchor':'middle','font-size':22,fill:'#d93d5c'},'Aduh, aku meleleh!');
+ await sleep(2200);t.textContent='Fiuh, beku lagi!';await sleep(1800);t.remove();pud.remove();
+};
+$('sleigh').onclick=()=>{
+ const s=el('text',{x:0,y:110,'font-size':46},'🦌🦌🛷🎅');
+ s.animate([{transform:'translate(420px,0)'},{transform:'translate(150px,-40px)'},{transform:'translate(-260px,10px)'}],{duration:4500}).onfinish=()=>s.remove();
+ [0,1,2].forEach(i=>setTimeout(()=>{const g=el('text',{x:110+i*85,y:0,'font-size':34},'🎁');g.animate([{transform:'translateY(100px)'},{transform:'translateY(465px)'}],{duration:1400,easing:'ease-in',fill:'forwards'});setTimeout(()=>g.remove(),4000);chime(700+i*150)},1400+i*500));
+};
+$('shake').onclick=()=>{
+ const old=$('wind').value;$('wind').value=350;
+ scene.animate([0,-12,12,-9,9,-4,0].map(v=>({transform:`translateX(${v}px) rotate(${v/4}deg)`})),{duration:900});
+ setTimeout(()=>$('wind').value=old,3500);chime(250);
+};
+let playing=false,px=200;
+const normalClick=scene.onclick;
+scene.onclick=e=>{if(!playing)normalClick(e)};
+addEventListener('pointermove',e=>{if(playing)px=point(e).x});
+scene.addEventListener('pointerdown',e=>{if(playing)px=point(e).x});
+addEventListener('keydown',e=>{if(!playing)return;if(e.key==='ArrowLeft'){px-=35;e.preventDefault()}if(e.key==='ArrowRight'){px+=35;e.preventDefault()}});
+$('play').onclick=()=>{
+ if(balls<3){balls=3;draw()}
+ playing=true;$('panel').inert=true;scene.style.touchAction='none';scene.scrollIntoView({behavior:'smooth'});
+ let score=0,time=30,last=performance.now(),spawn=0,items=[];px=200;
+ const hud=el('text',{x:200,y:34,'text-anchor':'middle','font-size':20,fill:'#fff',stroke:'#17264d','stroke-width':4,'paint-order':'stroke'});
+ (function loop(now){
+  const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;time-=dt;spawn-=dt;
+  px=Math.max(80,Math.min(320,px));
+  $('man').style.transform=`translateX(${px-200}px)`;
+  if(spawn<0){spawn=.55;const k=rnd(1);const [icon,val]=k<.25?['🔥',-3]:k<.4?['🎁',5]:['❄️',1];
+   items.push({n:el('text',{'text-anchor':'middle','font-size':34},icon),x:30+rnd(340),y:0,val,v:130+rnd(90)+(30-time)*4})}
+  items=items.filter(i=>{
+   i.y+=i.v*dt;i.n.setAttribute('x',i.x);i.n.setAttribute('y',i.y);
+   const hit=i.y>110&&i.y<250&&Math.abs(i.x-px)<60;
+   if(hit){score=Math.max(0,score+i.val);chime(i.val>0?600+i.val*100:150)}
+   if(hit||i.y>490){i.n.remove();return false}return true;
+  });
+  hud.textContent=`Skor ${score} · ${Math.ceil(Math.max(0,time))} detik · hindari api!`;
+  if(time>0)return requestAnimationFrame(loop);
+  items.forEach(i=>i.n.remove());let best=score;
+  try{best=Math.max(score,+localStorage.snowBest||0);localStorage.snowBest=best}catch(e){}
+  hud.textContent=`Selesai! Skor ${score}, rekor ${best}`;
+  playing=false;$('panel').inert=false;scene.style.touchAction='';$('man').style.transform='';
+  if(score&&score>=best)party();setTimeout(()=>hud.remove(),4000);
+ })(last);
+};
+const newYear=new Date(2027,0,1);let celebrated=false;
+(function tick(){
+ let s=Math.floor((newYear-Date.now())/1000);
+ if(s>0)$('count').textContent=`Tahun Baru 2027: ${s/86400|0} hari ${s/3600%24|0} jam ${s/60%60|0} menit ${s%60} detik`;
+ else{$('count').textContent='Selamat Tahun Baru 2027!';if(!celebrated){celebrated=true;party()}}
+ setTimeout(tick,1000);
+})();
+
+let box,step=0;
+$('music').onclick=()=>{
+ if(box){clearInterval(box);box=0;$('music').ariaPressed=false;return}
+ if($('sound').ariaPressed!=='true')$('sound').click();
+ $('music').ariaPressed=true;
+ const tune=[523,659,784,659,880,784,659,587,523,587,659,784,1047,880,784,0];
+ box=setInterval(()=>{const f=tune[step++%tune.length];if(f)chime(f)},320);
+};
+const quests={'Dandani lengkap':()=>Object.keys(opts).every(k=>pick[k]),'Lelehkan snowman':id=>id==='heat','Panggil Santa':id=>id==='sleigh','Skor game 25':()=>{try{return +localStorage.snowBest>=25}catch(e){return false}}};
+let done=[];try{done=JSON.parse(localStorage.snowQuest||'[]')}catch(e){}
+function check(id){
+ let got=false;
+ for(const q in quests)if(!done.includes(q)&&quests[q](id)){done.push(q);got=true}
+ $('quest').textContent='Misi: '+Object.keys(quests).map(q=>(done.includes(q)?'⭐ ':'☆ ')+q).join(', ')+(done.length===4?'. Semua selesai, kamu Raja Salju!':'');
+ try{localStorage.snowQuest=JSON.stringify(done)}catch(e){}
+ if(got){party();chime(1200)}
+}
+document.addEventListener('click',e=>check(e.target.id));
+setInterval(()=>{if(!done.includes('Skor game 25')&&quests['Skor game 25']())check()},2000);
+check();
+
+$('food').onclick=async e=>{
+ const f=e.target.dataset.f;if(!f||!balls)return;
+ const n=el('text',{'text-anchor':'middle','font-size':38},f);
+ await n.animate([{transform:'translate(40px,480px)'},{transform:'translate(130px,90px)'},{transform:'translate(200px,215px)'}],{duration:800,fill:'forwards'}).finished;
+ n.remove();
+ const [say,move]={'🥕':['Nyam, renyah!','scale(1.1,.92)'],'🍦':['Dingin! Favoritku!','translateY(-45px)'],'☕':['Panas! Aku menyusut!','scale(.75)']}[f];
+ $('man').style.transformOrigin='200px 462px';
+ $('man').animate([{transform:'none'},{transform:move},{transform:'none'}],{duration:1100});
+ const t=el('text',{x:200,y:45,'text-anchor':'middle','font-size':21,fill:'#fff',stroke:'#17264d','stroke-width':4,'paint-order':'stroke'},say);
+ chime(f==='☕'?200:900);setTimeout(()=>t.remove(),1600);
+};
+let disco;
+$('disco').onclick=()=>{
+ if(disco){clearInterval(disco);disco=0;scene.style.filter='';$('disco').ariaPressed=false;return}
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ $('disco').ariaPressed=true;let n=0;
+ disco=setInterval(()=>{scene.style.filter=`hue-rotate(${++n*47}deg) saturate(1.5)`;if(balls&&!playing&&n%2===0)dance();burst(40+rnd(320),40+rnd(120))},700);
+};
+let album=[];try{album=JSON.parse(localStorage.snowAlbum||'[]')}catch(e){}
+function showAlbum(){
+ $('album').replaceChildren(...album.map((a,i)=>{const b=document.createElement('button');b.textContent='⛄ '+(a.n||'Snowman '+(i+1));
+  b.onclick=()=>{balls=3;pick={...a.p};$('name').value=a.n;fresh='ball0';draw()};return b}));
+ try{localStorage.snowAlbum=JSON.stringify(album)}catch(e){}
+}
+$('keep').onclick=()=>{if(balls<3)return;album=[...album,{p:{...pick},n:$('name').value}].slice(-6);showAlbum();chime(1000)};
+$('clear').onclick=()=>{album=[];showAlbum()};
+showAlbum();
+let lastSpark=0;
+scene.addEventListener('pointermove',e=>{
+ if(e.timeStamp-lastSpark<60||playing)return;lastSpark=e.timeStamp;
+ const q=point(e),s=el('text',{x:q.x,y:q.y,'font-size':14,fill:'#fff','pointer-events':'none'},'✦');
+ s.animate([{opacity:1},{opacity:0,transform:'translateY(25px)'}],{duration:700,fill:'forwards'}).onfinish=()=>s.remove();
+});
 </script>
 </body>
 </html>
