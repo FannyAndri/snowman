@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rakit Snowman</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17264d;--paper:#f3f8ff;--accent:#d93d5c;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font-family:Fredoka,system-ui,sans-serif;color:var(--ink);min-height:100vh;background:linear-gradient(#b9d4ff,#f7e6f2);transition:color .5s}
+body.night{background:linear-gradient(#0d1538,#3b3f7c)}
+canvas{position:fixed;inset:0;pointer-events:none}
+main{max-width:960px;margin:auto;padding:16px;display:grid;gap:16px;grid-template-columns:1.2fr 1fr;align-items:center}
+@media(max-width:700px){main{grid-template-columns:1fr}}
+h1{grid-column:1/-1;margin:0;text-align:center;font-size:clamp(2rem,6vw,3.2rem)}
+.night h1{color:#fff}
+svg{width:100%;display:block;border-radius:200px 200px 28px 28px;box-shadow:0 20px 50px #1a2a6c44}
+.panel{background:var(--paper);color:var(--ink);padding:20px;border-radius:24px;position:relative}
+button,input{font:inherit;color:var(--ink);border:2px solid #c5d5f2;background:#fff;border-radius:14px;padding:8px 14px}
+button{cursor:pointer;transition:transform .15s}
+button:hover{transform:translateY(-3px)}
+button:focus-visible{outline:3px solid var(--accent)}
+button[aria-pressed=true],.main{background:var(--accent);border-color:var(--accent);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+input{width:100%}
+.part{transform-box:fill-box;transform-origin:50% 100%;animation:drop .7s cubic-bezier(.3,1.5,.5,1)}
+@keyframes drop{from{transform:translateY(-260px) scale(.6);opacity:0}}
+.dance{animation:dance .9s ease-in-out;transform-origin:200px 440px}
+@keyframes dance{25%{transform:rotate(-7deg)}50%{transform:translateY(-20px)}75%{transform:rotate(7deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<main>
+<h1>Rakit snowman-mu</h1>
+<svg id="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" role="img" aria-label="Snowman buatanmu"></svg>
+<div class="panel">
+<button class="main" id="roll">Gulung bola salju</button>
+<div id="opts"></div>
+<input id="name" maxlength="20" placeholder="Beri nama snowman-mu" aria-label="Nama snowman">
+<div class="row" style="margin-top:12px">
+<button id="dance">Ajak menari</button>
+<button id="night">Siang / malam</button>
+<button id="save">Simpan gambar</button>
+<button id="reset">Mulai lagi</button>
+</div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const opts={
+ Topi:['Tinggi','Kupluk','Mahkota'],
+ Syal:['Merah','Hijau','Kuning'],
+ Wajah:['Senyum','Kaget'],
+ Tangan:['Ranting','Sarung tangan'],
+ Kancing:['Batu bara','Permen']
+};
+let balls=0,pick={},night=false,fresh='';
+const c=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
+const p=(d,f,s='none',w=0)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const g=(key,body)=>`<g class="${fresh===key?'part':''}">${body}</g>`;
+
+function draw(){
+ let s=`<defs><radialGradient id="b" cx=".35" cy=".3" r=".8"><stop stop-color="#fff"/><stop offset="1" stop-color="#c3d6f5"/></radialGradient></defs>
+ <rect width="400" height="500" fill="${night?'#182456':'#9fc4f7'}"/>`;
+ s+=c(315,85,34,night?'#fff3c4':'#ffd45c');
+ if(night) s+=[[60,70],[120,140],[210,50],[350,190],[40,230]].map(([x,y])=>c(x,y,2.5,'#fff')).join('');
+ s+=p('M0 390Q110 330 230 390T400 370V500H0Z',night?'#5866a8':'#dbe9ff');
+ s+=p('M0 440Q140 405 260 440T400 430V500H0Z',night?'#8d9ad0':'#fff');
+ s+=`<g id="man"><ellipse cx="200" cy="450" rx="100" ry="13" fill="#1a2a6c" opacity=".18"/>`;
+ [[380,78],[273,58],[185,45]].slice(0,balls).forEach(([y,r],i)=>s+=g('ball'+i,c(200,y,r,'url(#b)')));
+ if(balls===3){
+  const {Topi:t,Syal:sy,Wajah:w,Tangan:h,Kancing:k}=pick;
+  if(h){
+   let a=p('M148 265L80 230M100 240L92 215M252 265L320 230M300 240L314 214','none','#7a4a2b',7);
+   if(h==='Sarung tangan') a+=c(78,228,16,'#d93d5c')+c(322,228,16,'#d93d5c');
+   s+=g('Tangan',a);
+  }
+  if(k) s+=g('Kancing',[252,278,304].map((y,i)=>c(200,y,7,k==='Permen'?['#d93d5c','#ffb627','#2a9d8f'][i]:'#2b2b38')).join(''));
+  if(sy){
+   const col={Merah:'#d93d5c',Hijau:'#2a9d8f',Kuning:'#ffb627'}[sy];
+   s+=g('Syal',p('M167 218Q200 238 233 218','none',col,18)+p('M220 228L238 285','none',col,18));
+  }
+  if(w){
+   let f=c(184,175,5,'#20233a')+c(216,175,5,'#20233a')+p('M200 186L240 196L200 198Z','#f58a2a');
+   f+=w==='Senyum'?p('M181 204Q200 220 219 204','none','#20233a',4):c(200,212,7,'#20233a');
+   f+=c(170,194,7,'#ff8fab','opacity=".6"')+c(230,194,7,'#ff8fab','opacity=".6"');
+   s+=g('Wajah',f);
+  }
+  if(t){
+   const hats={
+    Tinggi:p('M152 147H248M170 145V88H230V145Z','#20233a','#20233a',10)+p('M170 130H230','none','#d93d5c',12),
+    Kupluk:p('M156 156Q160 92 200 92T244 156Z','#5b5fc7')+p('M156 153H244','none','#fff',14)+c(200,88,15,'#fff'),
+    Mahkota:p('M163 150L156 102L180 124L200 92L220 124L244 102L237 150Z','#ffc83d','#d99a00',3)
+   };
+   s+=g('Topi',hats[t]);
+  }
+ }
+ s+='</g>';
+ const n=$('name').value.replace(/[<>&]/g,'');
+ if(n) s+=`<text x="200" y="483" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="24" fill="#17264d">${n}</text>`;
+ $('scene').innerHTML=s;
+ fresh='';
+ $('roll').textContent=balls<3?`Gulung bola salju (${balls}/3)`:'Snowman siap dihias!';
+ $('roll').disabled=balls===3;
+ $('opts').innerHTML=balls<3?'<p>Gulung tiga bola salju untuk membuka hiasan.</p>':
+  Object.entries(opts).map(([key,list])=>`<div>${key}<div class="row">${list.map(v=>`<button data-k="${key}" data-v="${v}" aria-pressed="${pick[key]===v}">${v}</button>`).join('')}</div></div>`).join('');
+}
+$('roll').onclick=()=>{fresh='ball'+balls;balls++;draw()};
+$('opts').onclick=e=>{const {k,v}=e.target.dataset;if(!k)return;pick[k]=pick[k]===v?null:v;fresh=k;draw()};
+$('name').oninput=draw;
+$('reset').onclick=()=>{balls=0;pick={};$('name').value='';draw()};
+$('night').onclick=()=>{night=!night;document.body.classList.toggle('night',night);draw()};
+const dance=()=>{const m=$('man');m.classList.remove('dance');void m.getBBox();m.classList.add('dance')};
+$('dance').onclick=dance;
+$('scene').onclick=dance;
+$('save').onclick=()=>{
+ const svg=$('scene').cloneNode(true);
+ svg.setAttribute('width',800);svg.setAttribute('height',1000);
+ const img=new Image();
+ img.onload=()=>{
+  const cv=document.createElement('canvas');cv.width=800;cv.height=1000;
+  cv.getContext('2d').drawImage(img,0,0);
+  const a=document.createElement('a');a.download='snowman.png';a.href=cv.toDataURL();a.click();
+ };
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));
+};
+const cv=$('snow'),x=cv.getContext('2d');
+const resize=()=>{cv.width=innerWidth;cv.height=innerHeight};
+addEventListener('resize',resize);resize();
+const flakes=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),r:Math.random()*3+1}));
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+(function fall(t=0){
+ x.clearRect(0,0,cv.width,cv.height);x.fillStyle='#fffd';
+ flakes.forEach(f=>{
+  f.y=(f.y+f.r*.0004)%1;
+  x.beginPath();x.arc(f.x*cv.width+Math.sin(t/900+f.r*9)*14,f.y*cv.height,f.r,0,7);x.fill();
+ });
+ if(!still)requestAnimationFrame(fall);
+})();
+draw();
+</script>
+</body>
+</html>
